@@ -78,4 +78,4 @@ actions:
     scmid: default
     title: 'Update {{ .package }} to {{ source "npm" }}'
     spec:
-      labels: [dependencies]
+      labels: [dependencies, oblt-aw/ai/merge-ready]
