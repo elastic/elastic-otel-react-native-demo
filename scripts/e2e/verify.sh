@@ -496,6 +496,10 @@ if [[ -n "${crash_requested_at:-}" ]]; then
     exit 1
   fi
 fi
+if [[ "$PLATFORM" == "android" ]]; then
+  js_crash_query='{"size":1,"query":{"bool":{"filter":[{"term":{"service.name":{"value":"weather-demo-react-native"}}},{"term":{"scope.name":{"value":"@elastic/otel-react-native"}}},{"term":{"elastic.exception.source":{"value":"javascript"}}},{"exists":{"field":"session.id"}},{"bool":{"should":[{"term":{"event_name":{"value":"app.crash"}}},{"term":{"otel.event.name":{"value":"app.crash"}}}],"minimum_should_match":1}},{"bool":{"should":[{"wildcard":{"exception.stacktrace":{"value":"*'"$crash_message"'*"}}},{"wildcard":{"exception.message":{"value":"*'"$crash_message"'*"}}}],"minimum_should_match":1}}]}}}'
+  wait_for_hit "logs-*" "JavaScript app.crash record" "$js_crash_query" "$ARTIFACT_DIR/js-crash.json"
+fi
 assert_one_berlin_app_span "$backend_trace" "$app_http_query"
 if [[ "$PLATFORM" == "ios" ]]; then
   ios_path_field=$(resolve_ios_url_path_field "$backend_trace")
@@ -506,6 +510,9 @@ if [[ "$PLATFORM" == "ios" ]]; then
   summary_items="$summary_items forecast-path-control"
 fi
 summary_items="$summary_items crash"
+if [[ "$PLATFORM" == "android" ]]; then
+  summary_items="$summary_items js-crash"
+fi
 
 printf '\nVerified Elasticsearch documents:\n'
 for item in $summary_items; do

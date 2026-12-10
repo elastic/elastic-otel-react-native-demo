@@ -238,7 +238,13 @@ hit() {
 case "$url" in
   */_count) echo '{"count":0}' ;;
   */_search)
-    if [[ "$body" == *app.crash* ]]; then
+    if [[ "$body" == *elastic.exception.source* ]]; then
+      if [[ "${FAKE_JS_CRASH:-1}" == "1" && "${FAKE_CRASH_EXPORTED:-0}" == "1" && -f "$CRASH_STATE/relaunched" ]]; then
+        hit '{"@timestamp":"2026-09-21T14:13:25.000Z","service.name":"weather-demo-react-native","scope":{"name":"@elastic/otel-react-native"},"attributes":{"otel.event.name":"app.crash","elastic.exception.source":"javascript","exception.type":"Error","exception.message":"Intentional crash from the EDOT React Native demo","session.id":"fake-session"}}'
+      else
+        echo '{"hits":{"total":{"value":0},"hits":[]}}'
+      fi
+    elif [[ "$body" == *app.crash* ]]; then
       if [[ "${FAKE_CRASH_EXPORTED:-0}" == "1" && -f "$CRASH_STATE/relaunched" ]]; then
         if [[ "$FAKE_PLATFORM" == "ios" ]]; then
           hit "$(cat <<'JSON'
@@ -377,6 +383,7 @@ run_crash_scenario() {
     FAKE_POLL_SPAN="$poll_span" \
     FAKE_OMIT_PATH_CONTROL="$omit_path" \
     FAKE_CRASH_TIMESTAMP="${CRASH_TIMESTAMP:-}" \
+    FAKE_JS_CRASH="${JS_CRASH:-1}" \
     E2E_STEP_COMMAND="${STEP_COMMAND:-}" \
     E2E_MARKER_DIR="${STEP_MARKER_DIR-$TEMP_DIR/markers}" \
     E2E_ARTIFACT_DIR="$TEMP_DIR/$platform-$name" \
@@ -404,6 +411,19 @@ for platform in android ios; do
   if [[ $(grep -c -F "$launch_command" "$command_log") -ne 2 ]]; then
     echo "Expected the $platform crash scenario to relaunch the app once." >&2
     exit 1
+  fi
+
+  if [[ "$platform" == "android" ]]; then
+    grep -F '"elastic.exception.source": "javascript"' \
+      "$TEMP_DIR/android-crash-success/js-crash.json" >/dev/null
+    if JS_CRASH=0 run_crash_scenario android js-crash-missing 1 1; then
+      echo "Expected an Android run without the JavaScript crash record to fail." >&2
+      exit 1
+    fi
+    grep -F "Timed out waiting for JavaScript app.crash record." \
+      "$TEMP_DIR/android-js-crash-missing/verifier-output.txt" >/dev/null
+  else
+    JS_CRASH=0 run_crash_scenario ios js-crash-not-asserted 1 1
   fi
 
   STEP_COMMAND="bash \"$TEMP_DIR/step-hook.sh\" \"$TEMP_DIR/steps.log\""
