@@ -48,6 +48,7 @@ const headers = {
 };
 
 function classify(path) {
+  if (path.startsWith('.github/') || path === 'apm.yml') return null;
   const name = basename(path);
   const extension = extname(path);
   if (path === 'android/app/src/main/res/drawable/rn_edit_text_material.xml') {
@@ -64,7 +65,6 @@ function classify(path) {
   if (
     /\.(sh|py|rb|podspec)$/.test(path) ||
     ['Podfile', 'Gemfile', 'backend-manager'].includes(name) ||
-    /^\.github\/workflows\/[^/]+\.yml$/.test(path) ||
     /^(?:\.ci\/updatecli|scripts\/e2e)\/[^/]+\.yml$/.test(path)
   ) {
     return 'hash';
@@ -82,7 +82,6 @@ function classify(path) {
       'Gemfile.lock',
       'Podfile.lock',
     ].includes(name) ||
-    path === '.github/CODEOWNERS' ||
     /^docs\/.*\.yml$/.test(path) ||
     /\.(json|md|env|properties|pro|storyboard|plist|xcprivacy|pbxproj|xcscheme|xcworkspacedata|excalidraw|png|jpg|jpeg|gif|svg|webp|ico|jar|keystore)$/.test(
       path,

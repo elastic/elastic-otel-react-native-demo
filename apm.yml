@@ -1,0 +1,14 @@
+x-oblt-aw:
+  version: 1
+  obs:
+    common: {}
+    workflows:
+      automerge:
+        policy:
+          paths:
+            allow:
+              - package.json
+              - package-lock.json
+              - ios/Podfile.lock
+              - ios/**/Package.resolved
+              - ios/**/project.pbxproj
