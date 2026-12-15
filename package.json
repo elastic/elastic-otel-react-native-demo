@@ -33,7 +33,7 @@
     "headers:fix": "node scripts/check-license-headers.mjs --fix"
   },
   "dependencies": {
-    "@elastic/otel-react-native": "0.3.0",
+    "@elastic/otel-react-native": "0.4.0",
     "react": "19.2.3",
     "react-native": "0.87.1",
     "react-native-safe-area-context": "^5.9.1"
