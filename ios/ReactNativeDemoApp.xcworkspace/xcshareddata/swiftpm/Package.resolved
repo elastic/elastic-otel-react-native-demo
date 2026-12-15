@@ -6,8 +6,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/elastic/apm-agent-ios.git",
       "state" : {
-        "revision" : "07548dce91837a615cc1d8a158a85de1d81ee7e4",
-        "version" : "2.3.0"
+        "revision" : "d22a8097f4db21ee3bb6799005bf152504f76b32",
+        "version" : "2.4.0"
       }
     },
     {

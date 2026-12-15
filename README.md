@@ -33,7 +33,7 @@ logs, tap events, an intentional backend error, and an intentional crash.
   `During app creation` log.
 - An ERROR log and a backend error when New York is selected.
 - An `app.widget.click` event when you tap **Fetch forecast** or **Back**.
-- A persisted crash report exported after the app is relaunched.
+- An `app.crash` record for an uncaught JavaScript error, exported after the app is relaunched.
 
 ## Components
 
@@ -51,8 +51,8 @@ source is maintained in
 The app's first screen has a city picker and a **Fetch forecast** button that takes you to the
 second screen, where you'll see the selected city's current weather. If you pick New York, you'll
 get an error from the local backend. This is to demonstrate how network and backend errors are
-captured and correlated. The **Crash** button intentionally crashes the app so you can also inspect
-crash reporting in Kibana.
+captured and correlated. The **Crash** button throws an uncaught JavaScript error that crashes the
+app, so you can also inspect crash reporting in Kibana.
 
 EDOT starts in
 [`MainApplication.kt`](android/app/src/main/java/com/reactnativedemoapp/MainApplication.kt) and
@@ -60,7 +60,10 @@ EDOT starts in
 platforms read their settings from [`elastic-otel-config.json`](elastic-otel-config.json): the OTLP
 endpoint, the service name `weather-demo-react-native`, and the resource attributes. The manual
 spans and logs are in [`App.tsx`](App.tsx), and [`babel.config.js`](babel.config.js) turns on the
-tap events.
+tap events. [`index.js`](index.js) calls `initialize()` before it registers the app, which turns on
+JavaScript crash capture. For details, see
+[Crash reporting](https://www.elastic.co/docs/reference/opentelemetry/edot-sdks/react-native/configuration#crash-reporting)
+in the EDOT React Native documentation.
 
 ### Elastic Agent
 
@@ -170,8 +173,9 @@ city's current weather, then tap **Back**. Repeat it a few times to generate som
 intentional error path, select New York and tap **Fetch forecast**. The backend rejects that city
 on purpose, which gives you an error trace to inspect and correlate with the app's request.
 
-To demonstrate crash reporting, tap **Crash**. The app closes intentionally. Launch it again from
-the emulator or simulator home screen: the crash report is exported on the next launch.
+To demonstrate crash reporting, tap **Crash**. The app throws an uncaught JavaScript error and
+closes. Launch it again from the emulator or simulator home screen: the crash report is exported on
+the next launch.
 
 ## Inspect the data
 
@@ -190,7 +194,7 @@ Useful span and log names:
 - The `During app creation` log.
 - The `app.widget.click` events with `app.widget.id` `fetch-forecast-button` or
   `forecast-back-button`.
-- The `app.crash` event after the relaunch.
+- The `app.crash` event after the relaunch, with `elastic.exception.source` set to `javascript`.
 
 For a more detailed overview, see
 [Visualize telemetry](https://www.elastic.co/docs/reference/opentelemetry/edot-sdks/react-native/getting-started#visualize-telemetry)

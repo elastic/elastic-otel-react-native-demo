@@ -46,6 +46,7 @@ function mockFirstValue(candidates: unknown[]): string | undefined {
 }
 
 jest.mock('@elastic/otel-react-native', () => ({
+  __createScrollHandler: () => () => undefined,
   __widgetContent: (...parts: unknown[]) =>
     parts
       .filter(part => typeof part === 'string' || typeof part === 'number')
