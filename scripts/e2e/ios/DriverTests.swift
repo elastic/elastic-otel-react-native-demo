@@ -39,9 +39,7 @@ final class DriverTests: XCTestCase {
     while ProcessInfo.processInfo.systemUptime < deadline && !destination.exists {
       if back.exists {
         if !back.isHittable { app.swipeUp() }
-        if !destination.exists && back.exists && ProcessInfo.processInfo.systemUptime < deadline {
-          back.tap()
-        }
+        back.tap()
       }
 
       let remaining = deadline - ProcessInfo.processInfo.systemUptime
