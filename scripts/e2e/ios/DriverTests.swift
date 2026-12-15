@@ -32,6 +32,27 @@ final class DriverTests: XCTestCase {
     element.tap()
   }
 
+  private func tapBack(_ identifier: String, until destination: XCUIElement) {
+    let back = app.descendants(matching: .any)[identifier].firstMatch
+    let deadline = ProcessInfo.processInfo.systemUptime + 120
+
+    while ProcessInfo.processInfo.systemUptime < deadline && !destination.exists {
+      if back.exists {
+        if !back.isHittable { app.swipeUp() }
+        if !destination.exists && back.exists && ProcessInfo.processInfo.systemUptime < deadline {
+          back.tap()
+        }
+      }
+
+      let remaining = deadline - ProcessInfo.processInfo.systemUptime
+      guard remaining > 0 else { break }
+      // Give a received tap time to finish navigating before trying again.
+      if destination.waitForExistence(timeout: min(5, remaining)) { return }
+    }
+
+    XCTAssertTrue(destination.exists, "Back navigation did not finish: \(identifier)")
+  }
+
   func testBerlin() {
     tap("Berlin")
     tap("fetch-forecast-button")
@@ -39,17 +60,17 @@ final class DriverTests: XCTestCase {
   }
 
   func testNewYork() {
-    tap("forecast-back-button")
     let city = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "New York"))
       .firstMatch
-    XCTAssertTrue(city.waitForExistence(timeout: 120))
+    tapBack("forecast-back-button", until: city)
     city.tap()
     tap("fetch-forecast-button")
     XCTAssertTrue(app.buttons["retry-forecast-button"].waitForExistence(timeout: 120))
   }
 
   func testCrash() {
-    tap("error-back-button")
+    let crash = app.descendants(matching: .any)["crash-button"].firstMatch
+    tapBack("error-back-button", until: crash)
     tap("crash-button")
   }
 }
