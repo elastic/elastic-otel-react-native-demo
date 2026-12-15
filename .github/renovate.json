@@ -3,6 +3,9 @@
   "extends": ["local>elastic/renovate-config"],
   "addLabels": ["oblt-aw/ai/merge-ready"],
   "ignoreUnstable": false,
+  "constraints": {
+    "npm": "^10"
+  },
   "ignoreDeps": [
     "@elastic/otel-react-native",
     "react-native",
