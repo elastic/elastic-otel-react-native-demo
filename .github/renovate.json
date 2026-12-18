@@ -1,7 +1,6 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": ["local>elastic/renovate-config"],
-  "addLabels": ["oblt-aw/ai/merge-ready"],
   "ignoreUnstable": false,
   "constraints": {
     "npm": "^10"
